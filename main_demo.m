@@ -28,8 +28,8 @@ par_1 = numel(m);
 param.top_R = 0;
 param.top_K = 1000;
 param.pr_ind = [1:50:1000,1001];
-param.pn_pos = [1:100:1000,1000];%ÓëºóÃæÆÀ¹ÀÓĞ¹ØµÄÉè¶¨
-%Ñ­»·±éÀúËùÓĞÊı¾İ¼¯
+param.pn_pos = [1:100:1000,1000];%ä¸åé¢è¯„ä¼°æœ‰å…³çš„è®¾å®š
+%å¾ªç¯éå†æ‰€æœ‰æ•°æ®é›†
 for dbi = 1%:5
     db_name = db{dbi}; param.db_name = db_name;
     
@@ -87,7 +87,7 @@ for dbi = 1%:5
         clear X Y L Latt500 XAll category_name
     end
     
-    %% Label Format ½«ÑµÁ·ºÍ²âÊÔµÄ±êÇ©×ª»»ÎªÏ¡Êè¾ØÕóĞÎÊ½£¬·½±ãºóĞøµÄ¼ÆËã¡£
+    %% Label Format å°†è®­ç»ƒå’Œæµ‹è¯•çš„æ ‡ç­¾è½¬æ¢ä¸ºç¨€ç–çŸ©é˜µå½¢å¼ï¼Œæ–¹ä¾¿åç»­çš„è®¡ç®—ã€‚
     if isvector(LTrain)
         LTrain = sparse(1:length(LTrain), double(LTrain), 1); LTrain = full(LTrain);
         LTest = sparse(1:length(LTest), double(LTest), 1); LTest = full(LTest);
@@ -95,13 +95,13 @@ for dbi = 1%:5
     
     
     %% Methods
-    eva_info = cell(length(hashmethods),length(loopnbits));%³õÊ¼»¯Ò»¸ö cell Êı×é eva_info£¬ÓÃÓÚ´æ´¢²»Í¬¹şÏ£·½·¨ºÍ²»Í¬¹şÏ£Î»ÊıÏÂµÄÆÀ¹ÀĞÅÏ¢¡£
-    total_res=[];%Ê¼»¯Ò»¸ö¿ÕÊı×é£¬ÓÃÓÚ´æ´¢×îÖÕÊµÑé½á¹û¡£
+    eva_info = cell(length(hashmethods),length(loopnbits));%åˆå§‹åŒ–ä¸€ä¸ª cell æ•°ç»„ eva_infoï¼Œç”¨äºå­˜å‚¨ä¸åŒå“ˆå¸Œæ–¹æ³•å’Œä¸åŒå“ˆå¸Œä½æ•°ä¸‹çš„è¯„ä¼°ä¿¡æ¯ã€‚
+    total_res=[];%å§‹åŒ–ä¸€ä¸ªç©ºæ•°ç»„ï¼Œç”¨äºå­˜å‚¨æœ€ç»ˆå®éªŒç»“æœã€‚
 
-    for ii =1:length(loopnbits)%±éÀú²»Í¬µÄ¹şÏ£Î»Êı
+    for ii =1:length(loopnbits)%éå†ä¸åŒçš„å“ˆå¸Œä½æ•°
         fprintf('======%s: start %d bits encoding======\n\n',db_name,loopnbits(ii));
         param.nbits = loopnbits(ii);
-        for jj = 1:length(hashmethods)%±éÀú²»Í¬µÄ·½·¨
+        for jj = 1:length(hashmethods)%éå†ä¸åŒçš„æ–¹æ³•
            for kk=1:par_1;
                  param.m =m(kk);
                
@@ -112,10 +112,10 @@ for dbi = 1%:5
                 case 'PSRH'
                     fprintf('......%s start...... \n\n', 'PSRH');
                     PSRHparam = param;
-                    eva_info_ = evaluate_PSRH(XTrain,YTrain,LTrain,XTest,YTest,LTest,PSRHparam);%µ÷ÓÃevaluate_PSRHÆÀ¹À
+                    eva_info_ = evaluate_PSRH(XTrain,YTrain,LTrain,XTest,YTest,LTest,PSRHparam);%è°ƒç”¨evaluate_PSRHè¯„ä¼°
              total_res = [total_res;eva_info_.Image_VS_Text_MAP,eva_info_.Text_VS_Image_MAP, param.nbits, param.m];%
             end
-            eva_info{jj,ii} = eva_info_;%´¢´æ½á¹û
+            eva_info{jj,ii} = eva_info_;%å‚¨å­˜ç»“æœ
             clear eva_info_
            end
         end
@@ -161,7 +161,8 @@ for dbi = 1%:5
     save(result_name,'eva_info','loopnbits','hashmethods','param',...
         'XTrain','XTest','YTrain','YTest','LTrain','LTest',...
         'Image_VS_Text_MAP','Text_VS_Image_MAP',...%
-        'trainT','Image_To_Text_Precision','Text_To_Image_Precision',...
+        'Image_To_Text_Precision','Text_To_Image_Precision',...
         'Image_VS_Text_recall','Image_VS_Text_precision','Text_VS_Image_recall','Text_VS_Image_precision','-v7.3');
+
 
 end
