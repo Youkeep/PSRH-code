@@ -141,10 +141,7 @@ for dbi = 1%:5
             Image_To_Text_Precision{jj,ii} = eva_info{jj,ii}.Image_To_Text_Precision(param.pn_pos)';
             Text_To_Image_Precision{jj,ii,:} = eva_info{jj,ii}.Text_To_Image_Precision(param.pn_pos)';
     
-            % time 
-            trainT{jj,ii} = eva_info{jj,ii}.trainT;
-            %compressT{jj,ii} = eva_info{jj,ii}.compressT;
-            %testT{jj,ii} = eva_info{jj,ii}.testT;
+          
         end
     end
 
@@ -166,3 +163,4 @@ for dbi = 1%:5
 
 
 end
+
