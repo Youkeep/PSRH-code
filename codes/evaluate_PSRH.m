@@ -4,11 +4,11 @@ function evaluation_info=evaluate_PSRH(XTrain,YTrain,LTrain,XTest,YTest,LTest,pa
     %normalization
     % param.ifnormalize1 = 0;
     % param.ifnormalize2 = 0;
-    param.ifkernel = 1;%ÊÇ·ñÊ¹ÓÃºË·½·¨
-    param.nAnchors = 1500;%ÃªµãÊý
+    param.ifkernel = 1;%æ˜¯å¦ä½¿ç”¨æ ¸æ–¹æ³•
+    param.nAnchors = 1500;%é”šç‚¹æ•°
   
     %common latent space
-    param.max_iter_V = 5;%×î´óµü´ú´ÎÊý
+    param.max_iter_V = 5;%æœ€å¤§è¿­ä»£æ¬¡æ•°
     param.etax = 0.2; param.etay = 0.3; param.etal = 0.5;
 %     param.theta = 0.01; %regularization
     param.dV = param.nbits; %dim of common space V
@@ -30,8 +30,8 @@ function evaluation_info=evaluate_PSRH(XTrain,YTrain,LTrain,XTest,YTest,LTest,pa
     param.beta3 = 1; %latent space
     
     %hash function learning
-%     param.xi = 0.01;%ÕýÔò»¯Ïî
-    %¸ù¾Ý²»Í¬µÄÊý¾Ý¼¯Ñ¡Ôñ²»Í¬µÄ²ÎÊý
+%     param.xi = 0.01;%æ­£åˆ™åŒ–é¡¹
+    %æ ¹æ®ä¸åŒçš„æ•°æ®é›†é€‰æ‹©ä¸åŒçš„å‚æ•°
     if strcmp(param.db_name, 'MIRFLICKR')
         param.LmdSet = [4 4 4 4 8];
         param.n_sel = 128;
@@ -73,7 +73,7 @@ function evaluation_info=evaluate_PSRH(XTrain,YTrain,LTrain,XTest,YTest,LTest,pa
     % end
     
     %% ----------------- Multiple Information Mining -------------------
-    tic;
+   
     %kernelization
     if param.ifkernel
         anchor_idx = randsample(n, param.nAnchors);
@@ -84,9 +84,9 @@ function evaluation_info=evaluate_PSRH(XTrain,YTrain,LTrain,XTest,YTest,LTest,pa
         YTrain = RBF_fast(YTrain,YTrain(anchor_idx,:));
     end
     
-    %hard example erasingÀ§ÄÑÑù±¾È¥³ý
+    %hard example erasingå›°éš¾æ ·æœ¬åŽ»é™¤
   
-    %erase_hardsample_PSRH£ºÈ¥³ýÑµÁ·¼¯ÖÐµÄÀ§ÄÑÑù±¾£¨¼´ÄÇÐ©Ä£ÐÍÄÑÒÔÕýÈ··ÖÀàµÄÑù±¾£©£¬ÒÔÌá¸ßÑµÁ·µÄÎÈ¶¨ÐÔºÍÐ§ÂÊ¡£
+    %erase_hardsample_PSRHï¼šåŽ»é™¤è®­ç»ƒé›†ä¸­çš„å›°éš¾æ ·æœ¬ï¼ˆå³é‚£äº›æ¨¡åž‹éš¾ä»¥æ­£ç¡®åˆ†ç±»çš„æ ·æœ¬ï¼‰ï¼Œä»¥æé«˜è®­ç»ƒçš„ç¨³å®šæ€§å’Œæ•ˆçŽ‡ã€‚
     
 
     V = generate_comspace_PSRH(XTrain,YTrain,LTrain,param);
@@ -117,34 +117,34 @@ function evaluation_info=evaluate_PSRH(XTrain,YTrain,LTrain,XTest,YTest,LTest,pa
         V = V(idx_all,:);
     end
     
-    evaluation_info.trainT0=toc;
+    
     
     
     %% ----------------- Hash Codes Learning -------------------
-    tic;
+    
     B = train_PSRH(LTrain,V,Yg,id_cl,param);
-    evaluation_info.trainT1=toc;
+    
     
     
     %% ----------------- Hash Functions Learning -------------------
-    tic;
+   
 %         XW = (XTrain'*XTrain+param.xi*eye(size(XTrain,2)))    \    XTrain'*B;
 %     YW = (YTrain'*YTrain+param.xi*eye(size(YTrain,2)))    \    YTrain'*B;
     [XW,YW]=hash_function(B,XTrain,YTrain,LTrain,param);
-    evaluation_info.trainT2=toc;
     
     
-    %% ----------------- Out of samples -------------------Ñ¹ËõºÍÆÀ¹À
-    tic;
+    
+    %% ----------------- Out of samples -------------------åŽ‹ç¼©å’Œè¯„ä¼°
+   
     BxTrain = compactbit(B>=0);
     ByTrain = BxTrain;
     BxTest = compactbit(XTest*XW>0);
     ByTest = compactbit(YTest*YW>0);
-    evaluation_info.compressT = toc;
     
     
-    %% --------------------- Evaluation ---------------------ÆÀ¹À
-    tic;
+    
+    %% --------------------- Evaluation ---------------------è¯„ä¼°
+    
     DHamm = hammingDist(BxTest, ByTrain);
     [~, orderH] = sort(DHamm, 2);
 	evaluation_info.Image_VS_Text_MAP = mAP(orderH', LTrain, LTest);
@@ -159,10 +159,9 @@ function evaluation_info=evaluate_PSRH(XTrain,YTrain,LTrain,XTest,YTest,LTest,pa
     evaluation_info.Text_To_Image_Precision = precision_at_k(orderH', LTrain, LTest,param.top_K);
    
     
-    evaluation_info.testT = toc;
-    
-    evaluation_info.trainT =evaluation_info.trainT1;
+ 
     evaluation_info.param = param;
     
     fprintf('...i2t:%.4f,   t2i:%.4f\n', evaluation_info.Image_VS_Text_MAP, evaluation_info.Text_VS_Image_MAP);
+
 end
